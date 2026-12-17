@@ -1,12 +1,16 @@
-/* Custom Stylesheet for From-Scratch BYU Football Page */
+/* Custom From-Scratch Stylesheet - BYU Football CFP Page */
+
+html {
+  scroll-behavior: smooth;
+}
 
 body {
   margin: 0;
   padding: 0;
-  background-color: #edf2f7;
-  color: #1f2937;
-  font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
-  line-height: 1.6;
+  background-color: #f1f5f9;
+  color: #1e293b;
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  line-height: 1.65;
 }
 
 /* Div 1: Sticky Top Navigation Bar */
@@ -14,109 +18,218 @@ body {
   position: sticky;
   top: 0;
   z-index: 100;
-  background-color: #002E5D;
-  padding: 14px 24px;
+  background-color: rgba(0, 46, 93, 0.97);
+  padding: 15px 28px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 2px solid rgba(255, 255, 255, 0.18);
+  flex-wrap: wrap;
+  gap: 12px;
+  box-shadow: 0 2px 10px rgba(0, 20, 45, 0.25);
 }
 
 .nav-title {
   color: #ffffff;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 1.2rem;
-  font-weight: bold;
+  font-size: 1.18rem;
+  font-weight: 700;
+  letter-spacing: 0.3px;
 }
 
 .nav-links a {
-  color: #ffffff;
+  color: #e2e8f0;
   text-decoration: none;
-  margin-left: 18px;
-  font-weight: bold;
-  font-size: 0.95rem;
+  margin-left: 20px;
+  font-weight: 600;
+  font-size: 0.94rem;
 }
 
 .nav-links a:hover {
-  color: #a8d0ff;
+  color: #ffffff;
   text-decoration: underline;
 }
 
-/* Div 2: Hero Header Block (Matches BYU Navy) */
+.nav-cta {
+  background-color: #0047BA;
+  color: #ffffff !important;
+  padding: 7px 14px;
+  border-radius: 6px;
+}
+
+.nav-cta:hover {
+  background-color: #1d64d8;
+  text-decoration: none !important;
+}
+
+/* Div 2: Unified Navy-to-Royal Hero Banner */
 .hero-banner {
   position: relative;
-  background-color: #002E5D;
+  background: linear-gradient(135deg, #002E5D 0%, #003d7a 60%, #0047BA 100%);
   color: #ffffff;
   text-align: center;
-  padding: 48px 20px 52px 20px;
-  border-bottom: 5px solid #0047BA;
+  padding: 64px 20px 72px 20px;
+}
+
+.hero-eyebrow {
+  display: inline-block;
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #bfdbfe;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  padding: 5px 14px;
+  border-radius: 20px;
+  margin-bottom: 14px;
 }
 
 .hero-banner h1 {
-  margin: 0 0 12px 0;
+  margin: 0 auto 14px auto;
+  max-width: 780px;
   font-family: Georgia, "Times New Roman", serif;
-  font-size: 2.3rem;
+  font-size: 2.45rem;
+  line-height: 1.2;
 }
 
 .hero-banner p {
-  margin: 0 auto 22px auto;
-  max-width: 700px;
+  margin: 0 auto 26px auto;
+  max-width: 660px;
   color: #dbeafe;
+  font-size: 1.05rem;
+}
+
+.hero-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .jump-btn {
   display: inline-block;
   background-color: #ffffff;
   color: #002E5D;
-  padding: 10px 20px;
-  border-radius: 6px;
+  padding: 11px 22px;
+  border-radius: 8px;
   text-decoration: none;
-  font-weight: bold;
+  font-weight: 700;
+  font-size: 0.95rem;
 }
 
 .jump-btn:hover {
-  background-color: #dbeafe;
+  background-color: #e0ecff;
 }
 
-/* Div 3: Main Page Content Wrapper */
+.jump-btn-outline {
+  display: inline-block;
+  background-color: transparent;
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.65);
+  padding: 9px 20px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.jump-btn-outline:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Div 3: Floating Season Stats Strip */
+.stats-strip {
+  position: relative;
+  max-width: 960px;
+  margin: -34px auto 28px auto;
+  padding: 0 18px;
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.stat-card {
+  flex: 1 1 200px;
+  background-color: #ffffff;
+  border-radius: 10px;
+  padding: 18px 20px;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(0, 46, 93, 0.1);
+  border-top: 4px solid #0047BA;
+}
+
+.stat-value {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.7rem;
+  font-weight: 700;
+  color: #002E5D;
+}
+
+.stat-label {
+  font-size: 0.85rem;
+  color: #64748b;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Div 4: Main Page Wrapper */
 .main-wrapper {
-  max-width: 1080px;
-  margin: 30px auto;
+  max-width: 960px;
+  margin: 0 auto 40px auto;
   padding: 0 18px;
 }
 
-/* Div 4: Individual Content Cards */
+/* Div 5: Clean Content Cards */
 .content-box {
   background-color: #ffffff;
-  border-left: 5px solid #002E5D;
-  border-radius: 6px;
-  padding: 24px 28px;
+  border-radius: 12px;
+  padding: 30px 34px;
   margin-bottom: 26px;
-  box-shadow: 0 2px 6px rgba(0, 46, 93, 0.08);
-  overflow-x: auto;
+  box-shadow: 0 2px 12px rgba(15, 23, 42, 0.06);
+  border: 1px solid #e2e8f0;
+  scroll-margin-top: 80px;
 }
 
 .content-box h2 {
   margin-top: 0;
+  margin-bottom: 12px;
   color: #002E5D;
   font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.55rem;
 }
 
-/* Div 5: Two-Photo Gallery Row */
+.content-box ol {
+  padding-left: 22px;
+}
+
+.content-box ol > li {
+  margin-bottom: 14px;
+}
+
+.content-box ul {
+  margin-top: 6px;
+  color: #334155;
+}
+
+.inline-link {
+  color: #0047BA;
+  font-weight: 700;
+}
+
+/* Photo Gallery */
 .photo-gallery {
   display: flex;
   gap: 20px;
   flex-wrap: wrap;
-  margin-top: 15px;
+  margin-top: 18px;
 }
 
 .photo-card {
-  flex: 1 1 300px;
+  flex: 1 1 320px;
   background-color: #f8fafc;
-  border: 1px solid #d1dce8;
-  border-radius: 6px;
-  padding: 10px;
-  text-align: center;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  overflow: hidden;
 }
 
 .photo-card img {
@@ -124,54 +237,77 @@ body {
   height: 340px;
   object-fit: cover;
   object-position: center 25%;
-  border-radius: 4px;
+  display: block;
 }
 
 .photo-caption {
   font-size: 0.9rem;
-  color: #4b5563;
-  margin-top: 8px;
+  color: #475569;
+  padding: 12px 14px;
+  margin: 0;
+  text-align: center;
+  font-weight: 500;
 }
 
-/* Prediction Callout Box */
+/* Prediction Callout */
 .prediction-box {
-  background-color: #002E5D;
+  background: linear-gradient(135deg, #002E5D 0%, #003e7e 100%);
   color: #ffffff;
-  padding: 18px 22px;
-  border-radius: 6px;
-  margin-top: 12px;
+  padding: 22px 26px;
+  border-radius: 10px;
+  margin-top: 14px;
 }
 
 .prediction-box h3 {
-  margin-top: 0;
+  margin: 0 0 8px 0;
   color: #93c5fd;
+  font-size: 1.25rem;
 }
 
-/* Responsive YouTube Video Wrapper */
+.prediction-box p {
+  margin: 0;
+  color: #e2e8f0;
+}
+
+/* Video Wrapper */
 .video-container {
   position: relative;
   width: 100%;
-  max-width: 720px;
-  margin: 15px auto 0 auto;
+  max-width: 760px;
+  margin: 16px auto 0 auto;
 }
 
 .video-container iframe {
   width: 100%;
-  height: 405px;
+  height: 420px;
   border: none;
-  border-radius: 6px;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
 }
 
-/* Footer Div */
+/* Tableau Container */
+.tableau-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 8px;
+  margin-top: 14px;
+}
+
+/* Footer */
 .footer-box {
   background-color: #002E5D;
-  color: #dbeafe;
+  color: #cbd5e1;
   text-align: center;
-  padding: 20px;
-  margin-top: 40px;
+  padding: 24px 16px;
 }
 
 .footer-box a {
   color: #ffffff;
-  font-weight: bold;
+  font-weight: 600;
+  text-decoration: none;
+  margin: 0 10px;
+}
+
+.footer-box a:hover {
+  text-decoration: underline;
 }
