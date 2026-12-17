@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>2026 CFP Bracket Simulator | BYU Edition</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+      background-color: #edf2f7;
+      color: #1f2937;
+    }
+
+    /* Top Nav */
+    .top-nav {
+      background-color: #002E5D;
+      color: #ffffff;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      border-bottom: 4px solid #0047BA;
+    }
+
+    .top-nav .brand {
+      font-family: Georgia, serif;
+      font-size: 1.15rem;
+      font-weight: bold;
+    }
+
+    .top-nav a {
+      color: #ffffff;
+      text-decoration: none;
+      margin-left: 16px;
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+
+    .top-nav a:hover {
+      color: #93c5fd;
+      text-decoration: underline;
+    }
+
+    /* Header & Controls */
+    .app-header {
+      background-color: #002E5D;
+      color: #ffffff;
+      text-align: center;
+      padding: 28px 20px 32px 20px;
+    }
+
+    .app-header h1 {
+      margin: 0 0 8px 0;
+      font-family: Georgia, serif;
+      font-size: 2rem;
+    }
+
+    .app-header p {
+      margin: 0 auto 18px auto;
+      max-width: 680px;
+      color: #dbeafe;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 6px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-bias-on {
+      background-color: #0047BA;
+      color: #ffffff;
+      border: 2px solid #93c5fd;
+    }
+
+    .btn-bias-off {
+      background-color: #475569;
+      color: #ffffff;
+      border: 2px solid #cbd5e1;
+    }
+
+    .btn-reset {
+      background-color: #ffffff;
+      color: #002E5D;
+    }
+
+    .btn-reset:hover {
+      background-color: #dbeafe;
+    }
+
+    .stat-pill {
+      background-color: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    /* Bracket Layout */
+    .bracket-container {
+      max-width: 1200px;
+      margin: 28px auto;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .bracket-container {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .bracket-container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .round-col h2 {
+      text-align: center;
+      font-size: 1.05rem;
+      color: #002E5D;
+      background-color: #dbeafe;
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin: 0 0 14px 0;
+    }
+
+    .matchup {
+      background-color: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-left: 4px solid #002E5D;
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 4px rgba(0, 46, 93, 0.06);
+    }
+
+    .matchup-label {
+      font-size: 0.78rem;
+      color: #64748b;
+      font-weight: bold;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .team-btn {
+      width: 100%;
+      text-align: left;
+      padding: 9px 10px;
+      margin: 4px 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      background-color: #f8fafc;
+      color: #1f2937;
+      font-size: 0.93rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .team-btn:hover:not(:disabled) {
+      background-color: #e0ecff;
+      border-color: #0047BA;
+    }
+
+    .team-btn:disabled {
+      color: #94a3b8;
+      cursor: not-allowed;
+      background-color: #f1f5f9;
+    }
+
+    .team-btn.selected {
+      background-color: #002E5D;
+      color: #ffffff;
+      border-color: #002E5D;
+    }
+
+    .team-btn.byu-highlight:not(.selected) {
+      border-color: #0047BA;
+      background-color: #eff6ff;
+      color: #002E5D;
+    }
+
+    .seed-tag {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      margin-right: 6px;
+    }
+
+    /* Champion Banner */
+    .champion-box {
+      max-width: 720px;
+      margin: 10px auto 40px auto;
+      padding: 22px 24px;
+      background-color: #002E5D;
+      color: #ffffff;
+      border-radius: 8px;
+      text-align: center;
+      border: 3px solid #0047BA;
+      display: none;
+    }
+
+    .champion-box h2 {
+      margin: 0 0 8px 0;
+      font-family: Georgia, serif;
+      color: #93c5fd;
+    }
+
+    .champion-box p {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: bold;
+    }
+
+    /* Prank Popup Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 20, 45, 0.72);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 999;
+    }
+
+    .modal-card {
+      background-color: #ffffff;
+      max-width: 460px;
+      width: 100%;
+      border-radius: 8px;
+      border-top: 6px solid #dc2626;
+      padding: 22px 24px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+      text-align: center;
+    }
+
+    .modal-badge {
+      display: inline-block;
+      background-color: #fee2e2;
+      color: #991b1b;
+      font-weight: bold;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .modal-card h3 {
+      margin: 0 0 10px 0;
+      color: #002E5D;
+      font-family: Georgia, serif;
+    }
+
+    .modal-card p {
+      margin: 0 0 18px 0;
+      color: #374151;
+      line-height: 1.5;
+    }
+
+    .modal-btn {
+      background-color: #002E5D;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      padding: 10px 20px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .modal-btn:hover {
+      background-color: #0047BA;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <div class="top-nav">
+    <div class="brand">2026–27 CFP Bracket Simulator</div>
+    <div>
+      <a href="scratch.html">Back to BYU Scratch Page</a>
+      <a href="index.html">Professional Résumé</a>
+    </div>
+  </div>
+
+  <!-- Header & Controls -->
+  <div class="app-header">
+    <h1>Pick the 2026 College Football Playoff</h1>
+    <p>
+      Click a team in each matchup to advance them through the 12-team bracket all the way to the
+      National Championship in Las Vegas. Go ahead—try picking against BYU.
+    </p>
+    <div class="controls">
+      <button id="biasToggle" class="btn btn-bias-on" onclick="toggleBias()">
+        Cougar Bias Mode: ON
+      </button>
+      <button class="btn btn-reset" onclick="resetBracket()">Reset Bracket</button>
+      <div class="stat-pill" id="blockedCounter">Anti-BYU Picks Blocked: 0</div>
+    </div>
+  </div>
+
+  <!-- Bracket Columns -->
+  <div class="bracket-container" id="bracket"></div>
+
+  <!-- National Champion Output -->
+  <div class="champion-box" id="championBox">
+    <h2>2026–27 National Champion</h2>
+    <p id="championText"></p>
+  </div>
+
+  <!-- Prank Error Modal -->
+  <div class="modal-backdrop" id="prankModal">
+    <div class="modal-card">
+      <div class="modal-badge" id="prankCode">ERROR 404: NOT POSSIBLE</div>
+      <h3 id="prankTitle">Illegal Bracket Pick Detected</h3>
+      <p id="prankMessage"></p>
+      <button class="modal-btn" onclick="closeModal()">Fine, Advance BYU</button>
+    </div>
+  </div>
+
+  <script>
+    let cougarBias = true;
+    let blockedAttempts = 0;
+
+    // Official 2026-27 12-Team CFP Bracket Structure
+    const initialState = () => ({
+      r1g1: { label: "First Round · Provo, UT", a: { seed: 8, name: "BYU" }, b: { seed: 9, name: "Indiana" }, winner: null },
+      r1g2: { label: "First Round · Austin, TX", a: { seed: 5, name: "Texas" }, b: { seed: 12, name: "Boise State" }, winner: null },
+      r1g3: { label: "First Round · Knoxville, TN", a: { seed: 6, name: "Tennessee" }, b: { seed: 11, name: "Iowa" }, winner: null },
+      r1g4: { label: "First Round · Miami Gardens, FL", a: { seed: 7, name: "Miami" }, b: { seed: 10, name: "Texas Tech" }, winner: null },
+
+      qfg1: { label: "Peach Bowl · Quarterfinal", a: { seed: 1, name: "Georgia" }, b: null, winner: null },
+      qfg2: { label: "Rose Bowl · Quarterfinal", a: { seed: 4, name: "Wake Forest" }, b: null, winner: null },
+      qfg3: { label: "Cotton Bowl · Quarterfinal", a: { seed: 3, name: "Notre Dame" }, b: null, winner: null },
+      qfg4: { label: "Fiesta Bowl · Quarterfinal", a: { seed: 2, name: "Utah" }, b: null, winner: null },
+
+      sfg1: { label: "Orange Bowl · Semifinal", a: null, b: null, winner: null },
+      sfg2: { label: "Sugar Bowl · Semifinal", a: null, b: null, winner: null },
+
+      final: { label: "National Championship · Las Vegas", a: null, b: null, winner: null }
+    });
+
+    let games = initialState();
+
+    function syncBracket() {
+      // Feed First Round -> Quarterfinals
+      games.qfg1.b = games.r1g1.winner;
+      games.qfg2.b = games.r1g2.winner;
+      games.qfg3.b = games.r1g3.winner;
+      games.qfg4.b = games.r1g4.winner;
+
+      // Clear invalid QF winners
+      ["qfg1", "qfg2", "qfg3", "qfg4"].forEach(id => {
+        const g = games[id];
+        if (g.winner && g.winner.name !== g.a?.name && g.winner.name !== g.b?.name) {
+          g.winner = null;
+        }
+      });
+
+      // Feed Quarterfinals -> Semifinals
+      games.sfg1.a = games.qfg1.winner;
+      games.sfg1.b = games.qfg2.winner;
+      games.sfg2.a = games.qfg3.winner;
+      games.sfg2.b = games.qfg4.winner;
+
+      // Clear invalid SF winners
+      ["sfg1", "sfg2"].forEach(id => {
+        const g = games[id];
+        if (g.winner && g.winner.name !== g.a?.name && g.winner.name !== g.b?.name) {
+          g.winner = null;
+        }
+      });
+
+      // Feed Semifinals -> Championship
+      games.final.a = games.sfg1.winner;
+      games.final.b = games.sfg2.winner;
+
+      if (games.final.winner &&
+          games.final.winner.name !== games.final.a?.name &&
+          games.final.winner.name !== games.final.b?.name) {
+        games.final.winner = null;
+      }
+    }
+
+    function getPrankPopup(gameId, opponentName) {
+      if (gameId === "r1g1") {
+        return {
+          code: "ERROR 404: OUTCOME NOT POSSIBLE",
+          title: "Not at LaVell Edwards Stadium!",
+          message: "You really tried to pick " + opponentName + " at night in Provo? My official prediction is BYU 24, Indiana 17. Overriding your pick and advancing the Cougs!"
+        };
+      }
+      if (gameId === "qfg1") {
+        return {
+          code: "SYSTEM OVERRIDE · PEACH BOWL",
+          title: "Cougar Nation Rejects This Timeline",
+          message: "Picking " + opponentName + " over BYU is currently disabled by site management. The Cougars pull off the upset in Atlanta!"
+        };
+      }
+      if (gameId === "final" && opponentName === "Utah") {
+        return {
+          code: "CRITICAL ERROR · HOLY WAR ALERT",
+          title: "Strictly Prohibited Pick!",
+          message: "Picking Utah to beat BYU for the National Championship in Las Vegas is not allowed on this website. Automatically crowning BYU National Champions!"
+        };
+      }
+      if (gameId === "final") {
+        return {
+          code: "CHAMPIONSHIP LOCK ENABLED",
+          title: "Nice Try!",
+          message: "This simulator only recognizes one National Champion. Sorry " + opponentName + "—BYU takes the trophy back to Provo!"
+        };
+      }
+      return {
+        code: "ACCESS DENIED · COUGAR BIAS",
+        title: "Outcome Not Possible",
+        message: "Too much momentum to stop now. Sorry " + opponentName + ", BYU is moving on to the next round!"
+      };
+    }
+
+    function pickWinner(gameId, slot) {
+      const game = games[gameId];
+      if (!game.a || !game.b) return;
+
+      const picked = slot === "a" ? game.a : game.b;
+      const other = slot === "a" ? game.b : game.a;
+
+      // Check if user tried to pick against BYU while Cougar Bias is ON
+      if (cougarBias && other.name === "BYU" && picked.name !== "BYU") {
+        blockedAttempts++;
+        document.getElementById("blockedCounter").textContent = "Anti-BYU Picks Blocked: " + blockedAttempts;
+        const popup = getPrankPopup(gameId, picked.name);
+        document.getElementById("prankCode").textContent = popup.code;
+        document.getElementById("prankTitle").textContent = popup.title;
+        document.getElementById("prankMessage").textContent = popup.message;
+        document.getElementById("prankModal").style.display = "flex";
+        game.winner = other; // Advance BYU anyway
+      } else {
+        game.winner = picked;
+      }
+
+      syncBracket();
+      renderBracket();
+    }
+
+    function closeModal() {
+      document.getElementById("prankModal").style.display = "none";
+    }
+
+    function toggleBias() {
+      cougarBias = !cougarBias;
+      const btn = document.getElementById("biasToggle");
+      if (cougarBias) {
+        btn.textContent = "Cougar Bias Mode: ON";
+        btn.className = "btn btn-bias-on";
+      } else {
+        btn.textContent = "Cougar Bias Mode: OFF (Realistic)";
+        btn.className = "btn btn-bias-off";
+      }
+    }
+
+    function resetBracket() {
+      games = initialState();
+      blockedAttempts = 0;
+      document.getElementById("blockedCounter").textContent = "Anti-BYU Picks Blocked: 0";
+      renderBracket();
+    }
+
+    function buildMatchupCard(gameId) {
+      const g = games[gameId];
+      const card = document.createElement("div");
+      card.className = "matchup";
+
+      const lbl = document.createElement("div");
+      lbl.className = "matchup-label";
+      lbl.textContent = g.label;
+      card.appendChild(lbl);
+
+      ["a", "b"].forEach(slot => {
+        const team = g[slot];
+        const btn = document.createElement("button");
+        btn.className = "team-btn";
+        if (!team) {
+          btn.disabled = true;
+          btn.textContent = "TBD";
+        } else {
+          if (team.name === "BYU") btn.classList.add("byu-highlight");
+          if (g.winner && g.winner.name === team.name) btn.classList.add("selected");
+          btn.innerHTML = '<span><span class="seed-tag">#' + team.seed + '</span>' + team.name + '</span>' +
+                          (g.winner && g.winner.name === team.name ? "<span>&#10003;</span>" : "");
+          btn.disabled = !(g.a && g.b);
+          btn.onclick = () => pickWinner(gameId, slot);
+        }
+        card.appendChild(btn);
+      });
+
+      return card;
+    }
+
+    function renderBracket() {
+      const container = document.getElementById("bracket");
+      container.innerHTML = "";
+
+      const rounds = [
+        { title: "First Round", ids: ["r1g1", "r1g2", "r1g3", "r1g4"] },
+        { title: "Quarterfinals", ids: ["qfg1", "qfg2", "qfg3", "qfg4"] },
+        { title: "Semifinals", ids: ["sfg1", "sfg2"] },
+        { title: "Championship", ids: ["final"] }
+      ];
+
+      rounds.forEach(round => {
+        const col = document.createElement("div");
+        col.className = "round-col";
+        const heading = document.createElement("h2");
+        heading.textContent = round.title;
+        col.appendChild(heading);
+
+        round.ids.forEach(id => col.appendChild(buildMatchupCard(id)));
+        container.appendChild(col);
+      });
+
+      const champBox = document.getElementById("championBox");
+      if (games.final.winner) {
+        const w = games.final.winner;
+        document.getElementById("championText").textContent =
+          "#" + w.seed + " " + w.name + (w.name === "BYU" ? " — Bring the trophy back to Provo!" : " wins the National Championship!");
+        champBox.style.display = "block";
+      } else {
+        champBox.style.display = "none";
+      }
+    }
+
+    renderBracket();
+  </script>
+
+</body>
+</html>
