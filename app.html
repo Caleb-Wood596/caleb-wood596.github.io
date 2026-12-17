@@ -3,21 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>2026 CFP Playoff Simulator | BYU Edition</title>
+  <title>2026 CFP Mirrored Bracket | BYU Edition</title>
   <style>
     * {
       box-sizing: border-box;
     }
 
-    body {
+    html, body {
       margin: 0;
+      padding: 0;
+      height: 100%;
       font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
-      background: radial-gradient(circle at top, #0a254d 0%, #051226 55%, #030a17 100%);
+      background: radial-gradient(circle at top center, #0d2b57 0%, #051328 58%, #020914 100%);
       color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
       min-height: 100vh;
     }
 
-    /* Confetti Canvas */
     #confettiCanvas {
       position: fixed;
       inset: 0;
@@ -25,111 +32,70 @@
       z-index: 900;
     }
 
-    /* Top Nav */
-    .top-nav {
-      background-color: rgba(0, 26, 56, 0.95);
-      padding: 14px 26px;
+    /* Compact Single-Row Top Bar */
+    .top-bar {
+      background-color: rgba(0, 24, 52, 0.96);
+      border-bottom: 2px solid #0047BA;
+      padding: 8px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      border-bottom: 2px solid #0047BA;
+      flex-shrink: 0;
     }
 
-    .brand {
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
       font-family: Georgia, serif;
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       font-weight: 700;
       color: #ffffff;
     }
 
-    .top-nav a {
-      color: #cbd5e1;
-      text-decoration: none;
-      margin-left: 18px;
-      font-weight: 600;
-      font-size: 0.93rem;
-    }
-
-    .top-nav a:hover {
-      color: #ffffff;
-      text-decoration: underline;
-    }
-
-    /* Live Play-by-Play Ticker */
-    .ticker-bar {
-      background-color: #0047BA;
-      color: #ffffff;
-      padding: 9px 20px;
-      font-size: 0.92rem;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      text-align: center;
-    }
-
-    .live-dot {
-      width: 9px;
-      height: 9px;
-      background-color: #4ade80;
-      border-radius: 50%;
-      display: inline-block;
-      box-shadow: 0 0 8px #4ade80;
-    }
-
-    /* Hero + Meters */
-    .app-header {
-      max-width: 1180px;
-      margin: 24px auto 14px auto;
-      padding: 0 18px;
-      text-align: center;
-    }
-
-    .app-header h1 {
-      margin: 0 0 8px 0;
-      font-family: Georgia, serif;
-      font-size: 2.15rem;
-      color: #ffffff;
-    }
-
-    .app-header p {
-      margin: 0 auto 20px auto;
-      max-width: 680px;
-      color: #bfdbfe;
-      font-size: 0.98rem;
+    .brand-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      background-color: rgba(0, 71, 186, 0.45);
+      color: #93c5fd;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(96, 165, 250, 0.35);
     }
 
     .controls {
       display: flex;
-      justify-content: center;
       align-items: center;
       flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 20px;
+      gap: 7px;
     }
 
     .btn {
       border: none;
-      border-radius: 8px;
-      padding: 10px 16px;
-      font-size: 0.9rem;
+      border-radius: 6px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
-      transition: transform 0.12s ease, background-color 0.15s ease;
+      transition: transform 0.1s ease, background-color 0.15s ease;
     }
 
     .btn:active {
-      transform: scale(0.97);
+      transform: scale(0.96);
     }
 
     .btn-bias-on {
       background-color: #0047BA;
       color: #ffffff;
-      box-shadow: 0 0 14px rgba(0, 71, 186, 0.55);
       border: 1px solid #60a5fa;
+      box-shadow: 0 0 10px rgba(0, 71, 186, 0.6);
     }
 
     .btn-bias-off {
@@ -147,177 +113,240 @@
       background-color: #15803d;
     }
 
-    .btn-secondary {
+    .btn-dark {
       background-color: #1e293b;
       color: #e2e8f0;
       border: 1px solid #475569;
     }
 
-    .btn-secondary:hover {
+    .btn-dark:hover {
       background-color: #334155;
     }
 
-    /* Meters Row */
-    .meters-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
+    .nav-links {
+      display: flex;
+      align-items: center;
       gap: 14px;
-      max-width: 960px;
-      margin: 0 auto 24px auto;
     }
 
-    @media (max-width: 720px) {
-      .meters-grid {
-        grid-template-columns: 1fr;
-      }
+    .nav-links a {
+      color: #cbd5e1;
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
     }
 
-    .meter-card {
-      background-color: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(148, 163, 184, 0.22);
-      border-radius: 10px;
-      padding: 12px 16px;
-      text-align: left;
+    .nav-links a:hover {
+      color: #ffffff;
+      text-decoration: underline;
     }
 
-    .meter-top {
+    /* Slim Live Ticker + Stats Strip */
+    .status-strip {
+      background-color: rgba(0, 46, 93, 0.85);
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      padding: 5px 18px;
       display: flex;
       justify-content: space-between;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: #cbd5e1;
-      margin-bottom: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 0.78rem;
+      flex-shrink: 0;
     }
 
-    .meter-val {
+    .ticker-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #e0f2fe;
+      font-weight: 600;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
+      background-color: #4ade80;
+      border-radius: 50%;
+      box-shadow: 0 0 7px #4ade80;
+      flex-shrink: 0;
+    }
+
+    .mini-stats {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: #cbd5e1;
+      font-weight: 700;
+    }
+
+    .mini-stats span b {
       color: #60a5fa;
     }
 
-    .progress-track {
+    .mini-stats .blocked-val {
+      color: #f87171;
+    }
+
+    /* Full-Screen Mirrored Bracket Stage */
+    .bracket-stage {
+      position: relative;
+      flex: 1;
       width: 100%;
-      height: 9px;
-      background-color: rgba(255, 255, 255, 0.12);
-      border-radius: 999px;
-      overflow: hidden;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 14px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
     }
 
-    .progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, #0047BA, #38bdf8);
-      border-radius: 999px;
-      transition: width 0.35s ease;
-    }
-
-    /* Bracket Columns */
-    .bracket-container {
-      max-width: 1240px;
-      margin: 0 auto 30px auto;
-      padding: 0 18px;
+    /* Round Headers Row */
+    .round-headers {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 18px;
-      align-items: start;
+      grid-template-columns: 1fr 1fr 1fr 1.18fr 1fr 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 8px;
+      flex-shrink: 0;
     }
 
-    @media (max-width: 980px) {
-      .bracket-container {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (max-width: 600px) {
-      .bracket-container {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .round-col h2 {
+    .round-pill {
       text-align: center;
-      font-size: 0.92rem;
+      font-size: 0.7rem;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.7px;
       color: #93c5fd;
-      background-color: rgba(0, 71, 186, 0.25);
-      border: 1px solid rgba(96, 165, 250, 0.3);
-      padding: 9px 10px;
-      border-radius: 8px;
-      margin: 0 0 14px 0;
+      background-color: rgba(0, 71, 186, 0.24);
+      border: 1px solid rgba(96, 165, 250, 0.28);
+      padding: 5px 4px;
+      border-radius: 6px;
     }
 
+    .round-pill.champ-pill {
+      background: linear-gradient(90deg, #002E5D, #0047BA);
+      color: #ffffff;
+      border-color: #60a5fa;
+    }
+
+    /* 7-Column Mirrored Grid */
+    .bracket-grid {
+      position: relative;
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr 1.18fr 1fr 1fr 1fr;
+      gap: 14px;
+      align-items: stretch;
+      min-height: 410px;
+    }
+
+    #connectorSvg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .round-col {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      gap: 10px;
+    }
+
+    .round-col.center-col {
+      justify-content: center;
+      gap: 12px;
+    }
+
+    /* Compact Matchup Cards */
     .matchup {
       background-color: #ffffff;
-      color: #1e293b;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 14px;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
-      border-top: 4px solid #002E5D;
-      transition: transform 0.15s ease;
+      color: #0f172a;
+      border-radius: 8px;
+      padding: 7px 8px;
+      border-top: 3px solid #002E5D;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.32);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
     }
 
     .matchup.byu-game {
-      border-top: 4px solid #0047BA;
-      box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
+      border-top-color: #0047BA;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.26);
+    }
+
+    .matchup.final-card {
+      border-top: 4px solid #f59e0b;
+      box-shadow: 0 0 22px rgba(245, 158, 11, 0.24);
+      padding: 9px 10px;
     }
 
     .matchup.shake {
-      animation: shakeCard 0.4s ease;
+      animation: shakeCard 0.38s ease;
       border-top-color: #dc2626;
     }
 
     @keyframes shakeCard {
       0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-8px); }
-      40% { transform: translateX(8px); }
-      60% { transform: translateX(-6px); }
-      80% { transform: translateX(6px); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
     }
 
-    .matchup-header {
+    .matchup-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 8px;
+      margin-bottom: 5px;
+      gap: 4px;
     }
 
     .matchup-label {
-      font-size: 0.74rem;
+      font-size: 0.64rem;
+      font-weight: 800;
       color: #64748b;
-      font-weight: 700;
       text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    .score-pill {
-      font-size: 0.74rem;
-      font-weight: 700;
+    .final-tag {
+      font-size: 0.6rem;
+      font-weight: 800;
       background-color: #e0ecff;
       color: #002E5D;
-      padding: 2px 7px;
-      border-radius: 10px;
+      padding: 1px 5px;
+      border-radius: 6px;
+      flex-shrink: 0;
     }
 
     .team-btn {
       width: 100%;
-      text-align: left;
-      padding: 10px 12px;
-      margin: 5px 0;
+      padding: 6px 7px;
+      margin: 3px 0;
       border: 1.5px solid #e2e8f0;
-      border-radius: 7px;
+      border-radius: 5px;
       background-color: #f8fafc;
       color: #0f172a;
-      font-size: 0.93rem;
+      font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      transition: all 0.15s ease;
+      gap: 4px;
+      transition: all 0.12s ease;
     }
 
     .team-btn:hover:not(:disabled) {
       background-color: #eff6ff;
       border-color: #0047BA;
-      transform: translateY(-1px);
     }
 
     .team-btn:disabled {
@@ -327,8 +356,8 @@
     }
 
     .team-btn.byu-highlight:not(.selected) {
-      border-color: #0047BA;
       background-color: #eff6ff;
+      border-color: #0047BA;
       color: #002E5D;
     }
 
@@ -341,20 +370,28 @@
     .team-left {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .team-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .seed-badge {
-      display: inline-flex;
-      justify-content: center;
-      align-items: center;
-      width: 24px;
-      height: 24px;
-      border-radius: 5px;
+      width: 19px;
+      height: 19px;
+      border-radius: 4px;
       background-color: #e2e8f0;
       color: #0f172a;
-      font-size: 0.78rem;
+      font-size: 0.68rem;
       font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
     .team-btn.selected .seed-badge {
@@ -368,51 +405,72 @@
     }
 
     .team-score {
-      font-size: 0.88rem;
+      font-size: 0.75rem;
       font-weight: 800;
+      flex-shrink: 0;
     }
 
-    /* Champion Trophy Card */
-    .champion-box {
-      max-width: 760px;
-      margin: 0 auto 48px auto;
-      padding: 28px 26px;
-      background: linear-gradient(135deg, #002E5D 0%, #0047BA 100%);
-      color: #ffffff;
-      border-radius: 14px;
+    /* Center Trophy Banner */
+    .trophy-card {
+      background: linear-gradient(135deg, rgba(0, 46, 93, 0.92), rgba(0, 71, 186, 0.88));
+      border: 1.5px solid rgba(147, 197, 253, 0.45);
+      border-radius: 10px;
+      padding: 12px 10px;
       text-align: center;
-      border: 2px solid #93c5fd;
-      box-shadow: 0 12px 32px rgba(0, 71, 186, 0.45);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .trophy-card.crowned {
+      border-color: #facc15;
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.3);
+    }
+
+    .trophy-kicker {
+      font-size: 0.64rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #fde68a;
+      margin-bottom: 4px;
+    }
+
+    .trophy-title {
+      font-family: Georgia, serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0 0 4px 0;
+    }
+
+    .trophy-sub {
+      font-size: 0.72rem;
+      color: #dbeafe;
+      margin: 0;
+      line-height: 1.35;
+    }
+
+    .confetti-mini-btn {
+      margin-top: 8px;
+      background-color: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 5px;
+      padding: 4px 10px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      cursor: pointer;
       display: none;
     }
 
-    .champion-kicker {
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      letter-spacing: 1.2px;
-      color: #bfdbfe;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .champion-box h2 {
-      margin: 0 0 10px 0;
-      font-family: Georgia, serif;
-      font-size: 2rem;
-      color: #ffffff;
-    }
-
-    .champion-box p {
-      margin: 0 0 16px 0;
-      color: #e0f2fe;
-      font-size: 1.02rem;
+    .confetti-mini-btn:hover {
+      background-color: rgba(255, 255, 255, 0.28);
     }
 
     /* Prank Popup Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background-color: rgba(3, 10, 23, 0.78);
+      background-color: rgba(2, 9, 20, 0.78);
       display: none;
       justify-content: center;
       align-items: center;
@@ -423,12 +481,12 @@
     .modal-card {
       background-color: #ffffff;
       color: #1e293b;
-      max-width: 470px;
+      max-width: 440px;
       width: 100%;
       border-radius: 12px;
       border-top: 6px solid #dc2626;
-      padding: 24px 26px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+      padding: 22px 24px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.5);
       text-align: center;
     }
 
@@ -437,39 +495,59 @@
       background-color: #fee2e2;
       color: #991b1b;
       font-weight: 800;
-      font-size: 0.78rem;
-      letter-spacing: 0.5px;
-      padding: 5px 12px;
+      font-size: 0.75rem;
+      padding: 4px 11px;
       border-radius: 999px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
     }
 
     .modal-card h3 {
-      margin: 0 0 10px 0;
+      margin: 0 0 8px 0;
       color: #002E5D;
       font-family: Georgia, serif;
-      font-size: 1.35rem;
+      font-size: 1.25rem;
     }
 
     .modal-card p {
-      margin: 0 0 20px 0;
+      margin: 0 0 18px 0;
       color: #334155;
-      line-height: 1.55;
+      font-size: 0.92rem;
+      line-height: 1.5;
     }
 
     .modal-btn {
       background-color: #002E5D;
       color: #ffffff;
       border: none;
-      border-radius: 8px;
-      padding: 11px 22px;
+      border-radius: 7px;
+      padding: 10px 20px;
       font-weight: 700;
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       cursor: pointer;
     }
 
     .modal-btn:hover {
       background-color: #0047BA;
+    }
+
+    /* Responsive fallback for narrow tablets/phones */
+    @media (max-width: 960px) {
+      .round-headers {
+        display: none;
+      }
+      .bracket-grid {
+        grid-template-columns: repeat(2, 1fr);
+        min-height: auto;
+      }
+      #connectorSvg {
+        display: none;
+      }
+    }
+
+    @media (max-width: 580px) {
+      .bracket-grid {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -477,77 +555,62 @@
 
   <canvas id="confettiCanvas"></canvas>
 
-  <!-- Navigation -->
-  <div class="top-nav">
-    <div class="brand">2026–27 CFP Playoff Simulator</div>
-    <div>
-      <a href="scratch.html">Back to BYU Scratch Page</a>
-      <a href="index.html">Professional Résumé</a>
+  <!-- Compact Top Navigation & Controls -->
+  <header class="top-bar">
+    <div class="brand-group">
+      <span class="brand-title">2026–27 CFP Playoff Bracket</span>
+      <span class="brand-sub">BYU Edition</span>
     </div>
-  </div>
 
-  <!-- ESPN-Style Live Ticker -->
-  <div class="ticker-bar">
-    <span class="live-dot"></span>
-    <span id="tickerText">LIVE BRACKET CENTER: Pick Round 1 winners to begin. First up: #8 BYU hosts #9 Indiana under the lights in Provo!</span>
-  </div>
-
-  <!-- Header & Controls -->
-  <div class="app-header">
-    <h1>2026 College Football Playoff Bracket</h1>
-    <p>
-      Click teams to simulate every matchup and final score all the way to Las Vegas.
-      Try picking against BYU if you dare.
-    </p>
     <div class="controls">
       <button id="biasToggle" class="btn btn-bias-on" onclick="toggleBias()">Cougar Bias: ON</button>
-      <button class="btn btn-sim" onclick="autoSimulate()">Auto-Sim Remaining Games</button>
-      <button id="soundToggle" class="btn btn-secondary" onclick="toggleSound()">Sound FX: ON</button>
-      <button class="btn btn-secondary" onclick="resetBracket()">Reset Bracket</button>
+      <button class="btn btn-sim" onclick="autoSimulate()">Auto-Sim</button>
+      <button id="soundToggle" class="btn btn-dark" onclick="toggleSound()">Sound: ON</button>
+      <button class="btn btn-dark" onclick="resetBracket()">Reset</button>
     </div>
 
-    <!-- Live Interactive Meters -->
-    <div class="meters-grid">
-      <div class="meter-card">
-        <div class="meter-top">
-          <span>BYU Title Probability</span>
-          <span class="meter-val" id="oddsLabel">25%</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="oddsBar" style="width: 25%;"></div>
-        </div>
-      </div>
-      <div class="meter-card">
-        <div class="meter-top">
-          <span>ROC Crowd Hype</span>
-          <span class="meter-val" id="hypeLabel">78 dB</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="hypeBar" style="width: 65%;"></div>
-        </div>
-      </div>
-      <div class="meter-card">
-        <div class="meter-top">
-          <span>Anti-BYU Picks Blocked</span>
-          <span class="meter-val" id="blockedCounter">0</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="blockedBar" style="width: 0%; background: linear-gradient(90deg, #ef4444, #f97316);"></div>
-        </div>
-      </div>
+    <nav class="nav-links">
+      <a href="scratch.html">BYU Scratch Page</a>
+      <a href="index.html">Professional Résumé</a>
+    </nav>
+  </header>
+
+  <!-- Slim Live Score Ticker + BYU Odds -->
+  <div class="status-strip">
+    <div class="ticker-wrap">
+      <span class="live-dot"></span>
+      <span id="tickerText">Click teams from both sides to advance to Las Vegas. Start in Provo: #8 BYU vs. #9 Indiana!</span>
+    </div>
+    <div class="mini-stats">
+      <span>BYU Title Odds: <b id="oddsLabel">25%</b></span>
+      <span>ROC Noise: <b id="hypeLabel">78 dB</b></span>
+      <span>Blocked: <b id="blockedCounter" class="blocked-val">0</b></span>
     </div>
   </div>
 
-  <!-- Bracket Grid -->
-  <div class="bracket-container" id="bracket"></div>
+  <!-- Single-Page Mirrored Bracket Stage -->
+  <main class="bracket-stage">
+    <div class="round-headers">
+      <div class="round-pill">First Round</div>
+      <div class="round-pill">Quarterfinals</div>
+      <div class="round-pill">Semifinal</div>
+      <div class="round-pill champ-pill">National Championship</div>
+      <div class="round-pill">Semifinal</div>
+      <div class="round-pill">Quarterfinals</div>
+      <div class="round-pill">First Round</div>
+    </div>
 
-  <!-- National Champion Trophy Card -->
-  <div class="champion-box" id="championBox">
-    <div class="champion-kicker">2026–27 CFP National Champion · Las Vegas</div>
-    <h2 id="championTitle"></h2>
-    <p id="championSub"></p>
-    <button class="btn btn-secondary" onclick="launchConfetti()">Launch More Confetti</button>
-  </div>
+    <div class="bracket-grid" id="bracketGrid">
+      <svg id="connectorSvg"></svg>
+      <div class="round-col" id="col-r1-left"></div>
+      <div class="round-col" id="col-qf-left"></div>
+      <div class="round-col" id="col-sf-left"></div>
+      <div class="round-col center-col" id="col-center"></div>
+      <div class="round-col" id="col-sf-right"></div>
+      <div class="round-col" id="col-qf-right"></div>
+      <div class="round-col" id="col-r1-right"></div>
+    </div>
+  </main>
 
   <!-- Prank Error Modal -->
   <div class="modal-backdrop" id="prankModal">
@@ -565,7 +628,6 @@
     let blockedAttempts = 0;
     let audioCtx = null;
 
-    // Simple Web Audio sound effects (zero external files that could break)
     function playTone(type) {
       if (!soundOn) return;
       try {
@@ -579,19 +641,19 @@
         if (type === "pick") {
           osc.type = "triangle";
           osc.frequency.setValueAtTime(520, now);
-          osc.frequency.exponentialRampToValueAtTime(760, now + 0.09);
-          gain.gain.setValueAtTime(0.08, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.08);
+          gain.gain.setValueAtTime(0.07, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
           osc.start(now);
-          osc.stop(now + 0.12);
+          osc.stop(now + 0.11);
         } else if (type === "buzzer") {
           osc.type = "sawtooth";
           osc.frequency.setValueAtTime(165, now);
-          osc.frequency.linearRampToValueAtTime(115, now + 0.28);
-          gain.gain.setValueAtTime(0.12, now);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.frequency.linearRampToValueAtTime(115, now + 0.26);
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
           osc.start(now);
-          osc.stop(now + 0.3);
+          osc.stop(now + 0.28);
         } else if (type === "champ") {
           [523, 659, 784, 1046].forEach((freq, i) => {
             const o = audioCtx.createOscillator();
@@ -599,39 +661,39 @@
             o.type = "triangle";
             o.connect(g);
             g.connect(audioCtx.destination);
-            o.frequency.setValueAtTime(freq, now + i * 0.09);
-            g.gain.setValueAtTime(0.1, now + i * 0.09);
-            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.28);
-            o.start(now + i * 0.09);
-            o.stop(now + i * 0.09 + 0.28);
+            o.frequency.setValueAtTime(freq, now + i * 0.08);
+            g.gain.setValueAtTime(0.09, now + i * 0.08);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.26);
+            o.start(now + i * 0.08);
+            o.stop(now + i * 0.08 + 0.26);
           });
         }
       } catch (e) {}
     }
 
     const initialState = () => ({
-      r1g1: { label: "R1 · Provo, UT", a: { seed: 8, name: "BYU" }, b: { seed: 9, name: "Indiana" }, winner: null, score: null },
-      r1g2: { label: "R1 · Austin, TX", a: { seed: 5, name: "Texas" }, b: { seed: 12, name: "Boise State" }, winner: null, score: null },
-      r1g3: { label: "R1 · Knoxville, TN", a: { seed: 6, name: "Tennessee" }, b: { seed: 11, name: "Iowa" }, winner: null, score: null },
-      r1g4: { label: "R1 · Miami Gardens", a: { seed: 7, name: "Miami" }, b: { seed: 10, name: "Texas Tech" }, winner: null, score: null },
+      // Left Bracket
+      r1g1: { label: "Provo, UT", a: { seed: 8, name: "BYU" }, b: { seed: 9, name: "Indiana" }, winner: null, score: null },
+      r1g2: { label: "Austin, TX", a: { seed: 5, name: "Texas" }, b: { seed: 12, name: "Boise State" }, winner: null, score: null },
+      qfg1: { label: "Peach Bowl", a: { seed: 1, name: "Georgia" }, b: null, winner: null, score: null },
+      qfg2: { label: "Rose Bowl", a: { seed: 4, name: "Wake Forest" }, b: null, winner: null, score: null },
+      sfg1: { label: "Orange Bowl", a: null, b: null, winner: null, score: null },
 
-      qfg1: { label: "Peach Bowl · QF", a: { seed: 1, name: "Georgia" }, b: null, winner: null, score: null },
-      qfg2: { label: "Rose Bowl · QF", a: { seed: 4, name: "Wake Forest" }, b: null, winner: null, score: null },
-      qfg3: { label: "Cotton Bowl · QF", a: { seed: 3, name: "Notre Dame" }, b: null, winner: null, score: null },
-      qfg4: { label: "Fiesta Bowl · QF", a: { seed: 2, name: "Utah" }, b: null, winner: null, score: null },
+      // Right Bracket
+      r1g3: { label: "Knoxville, TN", a: { seed: 6, name: "Tennessee" }, b: { seed: 11, name: "Iowa" }, winner: null, score: null },
+      r1g4: { label: "Miami Gardens", a: { seed: 7, name: "Miami" }, b: { seed: 10, name: "Texas Tech" }, winner: null, score: null },
+      qfg3: { label: "Cotton Bowl", a: { seed: 3, name: "Notre Dame" }, b: null, winner: null, score: null },
+      qfg4: { label: "Fiesta Bowl", a: { seed: 2, name: "Utah" }, b: null, winner: null, score: null },
+      sfg2: { label: "Sugar Bowl", a: null, b: null, winner: null, score: null },
 
-      sfg1: { label: "Orange Bowl · SF", a: null, b: null, winner: null, score: null },
-      sfg2: { label: "Sugar Bowl · SF", a: null, b: null, winner: null, score: null },
-
-      final: { label: "Nat'l Championship", a: null, b: null, winner: null, score: null }
+      // Center Championship
+      final: { label: "Las Vegas · CFP Final", a: null, b: null, winner: null, score: null }
     });
 
     let games = initialState();
 
     function generateScore(gameId, winnerName) {
-      if (gameId === "r1g1" && winnerName === "BYU") {
-        return { w: 24, l: 17 };
-      }
+      if (gameId === "r1g1" && winnerName === "BYU") return { w: 24, l: 17 };
       const winPts = [24, 27, 28, 31, 34, 35, 38][Math.floor(Math.random() * 7)];
       const margin = [3, 4, 7, 10, 14][Math.floor(Math.random() * 5)];
       return { w: winPts, l: Math.max(10, winPts - margin) };
@@ -680,14 +742,14 @@
         return {
           code: "ERROR 404: OUTCOME NOT POSSIBLE",
           title: "Not at LaVell Edwards Stadium!",
-          message: "You tried to pick " + opponentName + " at night in Provo? Official prediction is BYU 24, Indiana 17. Overriding your pick and advancing the Cougs!"
+          message: "You really picked " + opponentName + " at night in Provo? Official prediction is BYU 24, Indiana 17. Overriding your pick and advancing the Cougs!"
         };
       }
       if (gameId === "qfg1") {
         return {
           code: "SYSTEM OVERRIDE · PEACH BOWL",
           title: "Cosmo Has Entered the Chat",
-          message: "Picking " + opponentName + " over BYU is currently disabled by site management. The Cougars pull off the upset in Atlanta!"
+          message: "Picking " + opponentName + " over BYU is disabled by site management. The Cougars pull off the upset in Atlanta!"
         };
       }
       if (gameId === "final" && opponentName === "Utah") {
@@ -711,17 +773,17 @@
       };
     }
 
-    function updateMeters() {
+    function updateStats() {
       let odds = 25;
       let hype = 78;
 
-      const byuEliminated =
+      const byuOut =
         (games.r1g1.winner && games.r1g1.winner.name !== "BYU") ||
         (games.qfg1.winner && games.qfg1.b?.name === "BYU" && games.qfg1.winner.name !== "BYU") ||
         (games.sfg1.winner && (games.sfg1.a?.name === "BYU" || games.sfg1.b?.name === "BYU") && games.sfg1.winner.name !== "BYU") ||
         (games.final.winner && (games.final.a?.name === "BYU" || games.final.b?.name === "BYU") && games.final.winner.name !== "BYU");
 
-      if (byuEliminated) {
+      if (byuOut) {
         odds = 0;
         hype = 20;
       } else if (games.final.winner?.name === "BYU") {
@@ -738,18 +800,13 @@
         hype = 94;
       }
 
-      if (cougarBias && !byuEliminated && odds < 99) {
+      if (cougarBias && !byuOut && odds < 99) {
         odds = Math.min(99, odds + blockedAttempts * 10);
       }
 
       document.getElementById("oddsLabel").textContent = odds + "%";
-      document.getElementById("oddsBar").style.width = odds + "%";
-
       document.getElementById("hypeLabel").textContent = hype + " dB";
-      document.getElementById("hypeBar").style.width = Math.min(100, Math.round((hype / 128) * 100)) + "%";
-
       document.getElementById("blockedCounter").textContent = blockedAttempts;
-      document.getElementById("blockedBar").style.width = Math.min(100, blockedAttempts * 25) + "%";
     }
 
     function pickWinner(gameId, slot, silent = false) {
@@ -775,7 +832,7 @@
           document.getElementById("prankModal").style.display = "flex";
         }
         document.getElementById("tickerText").textContent =
-          "OVERRIDE ALERT: Blocked pick for " + picked.name + ". FINAL: BYU " + game.score.w + ", " + picked.name + " " + game.score.l + "!";
+          "OVERRIDE: Blocked " + picked.name + " pick · FINAL: BYU " + game.score.w + ", " + picked.name + " " + game.score.l;
       } else {
         game.winner = picked;
         game.score = generateScore(gameId, picked.name);
@@ -801,7 +858,6 @@
           if (cougarBias && (g.a.name === "BYU" || g.b.name === "BYU")) {
             pickWinner(id, g.a.name === "BYU" ? "a" : "b", true);
           } else {
-            // Slight edge to better seed, with upset chance
             const aWeight = g.a.seed < g.b.seed ? 0.65 : 0.35;
             pickWinner(id, Math.random() < aWeight ? "a" : "b", true);
           }
@@ -824,25 +880,25 @@
       if (cougarBias) {
         btn.textContent = "Cougar Bias: ON";
         btn.className = "btn btn-bias-on";
-        document.getElementById("tickerText").textContent = "COUGAR BIAS RESTORED: BYU cannot lose in this simulator.";
+        document.getElementById("tickerText").textContent = "COUGAR BIAS ON: BYU cannot lose in this bracket.";
       } else {
-        btn.textContent = "Cougar Bias: OFF (Realistic)";
+        btn.textContent = "Cougar Bias: OFF";
         btn.className = "btn btn-bias-off";
-        document.getElementById("tickerText").textContent = "REALISTIC MODE ENABLED: Any team can now advance through the bracket.";
+        document.getElementById("tickerText").textContent = "REALISTIC MODE ON: Any team can advance to Las Vegas.";
       }
-      updateMeters();
+      updateStats();
     }
 
     function toggleSound() {
       soundOn = !soundOn;
-      document.getElementById("soundToggle").textContent = soundOn ? "Sound FX: ON" : "Sound FX: OFF";
+      document.getElementById("soundToggle").textContent = soundOn ? "Sound: ON" : "Sound: OFF";
     }
 
     function resetBracket() {
       games = initialState();
       blockedAttempts = 0;
       document.getElementById("tickerText").textContent =
-        "BRACKET RESET: Pick Round 1 winners to begin. First up: #8 BYU hosts #9 Indiana in Provo!";
+        "Bracket reset. Click teams from both sides to crown a National Champion!";
       renderBracket();
     }
 
@@ -850,24 +906,27 @@
       const g = games[gameId];
       const card = document.createElement("div");
       card.className = "matchup";
+      card.dataset.game = gameId;
+
+      if (gameId === "final") card.classList.add("final-card");
       if (g.a?.name === "BYU" || g.b?.name === "BYU") card.classList.add("byu-game");
       if (shakeId === gameId) card.classList.add("shake");
 
-      const header = document.createElement("div");
-      header.className = "matchup-header";
+      const top = document.createElement("div");
+      top.className = "matchup-top";
 
       const lbl = document.createElement("div");
       lbl.className = "matchup-label";
       lbl.textContent = g.label;
-      header.appendChild(lbl);
+      top.appendChild(lbl);
 
       if (g.winner && g.score) {
-        const pill = document.createElement("span");
-        pill.className = "score-pill";
-        pill.textContent = "FINAL";
-        header.appendChild(pill);
+        const tag = document.createElement("span");
+        tag.className = "final-tag";
+        tag.textContent = "FINAL";
+        top.appendChild(tag);
       }
-      card.appendChild(header);
+      card.appendChild(top);
 
       ["a", "b"].forEach(slot => {
         const team = g[slot];
@@ -876,7 +935,7 @@
 
         if (!team) {
           btn.disabled = true;
-          btn.textContent = "TBD";
+          btn.innerHTML = '<span class="team-name">TBD</span>';
         } else {
           const isWinner = g.winner && g.winner.name === team.name;
           if (team.name === "BYU") btn.classList.add("byu-highlight");
@@ -884,11 +943,11 @@
 
           let rightText = "";
           if (g.winner && g.score) {
-            rightText = isWinner ? g.score.w + " ✓" : g.score.l;
+            rightText = isWinner ? g.score.w : g.score.l;
           }
 
           btn.innerHTML =
-            '<span class="team-left"><span class="seed-badge">' + team.seed + '</span>' + team.name + '</span>' +
+            '<span class="team-left"><span class="seed-badge">' + team.seed + '</span><span class="team-name">' + team.name + '</span></span>' +
             '<span class="team-score">' + rightText + '</span>';
 
           btn.disabled = !(g.a && g.b);
@@ -900,46 +959,109 @@
       return card;
     }
 
-    function renderBracket(shakeId = null) {
-      const container = document.getElementById("bracket");
-      container.innerHTML = "";
+    function drawConnectors() {
+      const grid = document.getElementById("bracketGrid");
+      const svg = document.getElementById("connectorSvg");
+      if (!grid || !svg || window.innerWidth <= 960) return;
 
-      const rounds = [
-        { title: "First Round", ids: ["r1g1", "r1g2", "r1g3", "r1g4"] },
-        { title: "Quarterfinals", ids: ["qfg1", "qfg2", "qfg3", "qfg4"] },
-        { title: "Semifinals", ids: ["sfg1", "sfg2"] },
-        { title: "Championship", ids: ["final"] }
+      const gridRect = grid.getBoundingClientRect();
+      svg.setAttribute("viewBox", `0 0 ${gridRect.width} ${gridRect.height}`);
+      svg.innerHTML = "";
+
+      const links = [
+        ["r1g1", "qfg1", "ltr"],
+        ["r1g2", "qfg2", "ltr"],
+        ["qfg1", "sfg1", "ltr"],
+        ["qfg2", "sfg1", "ltr"],
+        ["sfg1", "final", "ltr"],
+        ["r1g3", "qfg3", "rtl"],
+        ["r1g4", "qfg4", "rtl"],
+        ["qfg3", "sfg2", "rtl"],
+        ["qfg4", "sfg2", "rtl"],
+        ["sfg2", "final", "rtl"]
       ];
 
-      rounds.forEach(round => {
-        const col = document.createElement("div");
-        col.className = "round-col";
-        const heading = document.createElement("h2");
-        heading.textContent = round.title;
-        col.appendChild(heading);
+      links.forEach(([fromId, toId, dir]) => {
+        const fromEl = grid.querySelector(`[data-game="${fromId}"]`);
+        const toEl = grid.querySelector(`[data-game="${toId}"]`);
+        if (!fromEl || !toEl) return;
 
-        round.ids.forEach(id => col.appendChild(buildMatchupCard(id, shakeId)));
-        container.appendChild(col);
+        const r1 = fromEl.getBoundingClientRect();
+        const r2 = toEl.getBoundingClientRect();
+
+        const x1 = (dir === "ltr" ? r1.right : r1.left) - gridRect.left;
+        const y1 = r1.top + r1.height / 2 - gridRect.top;
+        const x2 = (dir === "ltr" ? r2.left : r2.right) - gridRect.left;
+        const y2 = r2.top + r2.height / 2 - gridRect.top;
+        const mx = (x1 + x2) / 2;
+
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", `M ${x1} ${y1} H ${mx} V ${y2} H ${x2}`);
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke-linecap", "round");
+        path.setAttribute("stroke-linejoin", "round");
+
+        const winner = games[fromId].winner;
+        if (winner?.name === "BYU") {
+          path.setAttribute("stroke", "#38bdf8");
+          path.setAttribute("stroke-width", "2.6");
+        } else if (winner) {
+          path.setAttribute("stroke", "#93c5fd");
+          path.setAttribute("stroke-width", "2");
+        } else {
+          path.setAttribute("stroke", "rgba(148, 163, 184, 0.34)");
+          path.setAttribute("stroke-width", "1.5");
+        }
+
+        svg.appendChild(path);
+      });
+    }
+
+    function renderBracket(shakeId = null) {
+      const mapping = {
+        "col-r1-left": ["r1g1", "r1g2"],
+        "col-qf-left": ["qfg1", "qfg2"],
+        "col-sf-left": ["sfg1"],
+        "col-sf-right": ["sfg2"],
+        "col-qf-right": ["qfg3", "qfg4"],
+        "col-r1-right": ["r1g3", "r1g4"]
+      };
+
+      Object.entries(mapping).forEach(([colId, gameIds]) => {
+        const col = document.getElementById(colId);
+        col.innerHTML = "";
+        gameIds.forEach(id => col.appendChild(buildMatchupCard(id, shakeId)));
       });
 
-      const champBox = document.getElementById("championBox");
+      const centerCol = document.getElementById("col-center");
+      centerCol.innerHTML = "";
+      centerCol.appendChild(buildMatchupCard("final", shakeId));
+
+      const trophy = document.createElement("div");
+      trophy.className = "trophy-card" + (games.final.winner ? " crowned" : "");
+
       if (games.final.winner) {
         const w = games.final.winner;
         const sc = games.final.score;
-        document.getElementById("championTitle").textContent = "#" + w.seed + " " + w.name;
-        document.getElementById("championSub").textContent =
-          w.name === "BYU"
-            ? "Final Score: " + sc.w + "–" + sc.l + " · Bring the trophy back to Provo! (" + blockedAttempts + " anti-BYU picks blocked)"
-            : "Final Score: " + sc.w + "–" + sc.l + " · Realistic Mode National Champion!";
-        champBox.style.display = "block";
+        trophy.innerHTML =
+          '<div class="trophy-kicker">2026–27 National Champion</div>' +
+          '<div class="trophy-title">#' + w.seed + ' ' + w.name + '</div>' +
+          '<p class="trophy-sub">' + (w.name === "BYU"
+            ? 'Final: ' + sc.w + '–' + sc.l + ' · Trophy heads to Provo!'
+            : 'Final: ' + sc.w + '–' + sc.l + ' · Realistic Mode') + '</p>' +
+          '<button class="confetti-mini-btn" style="display:inline-block;" onclick="launchConfetti()">Launch Confetti</button>';
       } else {
-        champBox.style.display = "none";
+        trophy.innerHTML =
+          '<div class="trophy-kicker">CFP Trophy · Las Vegas</div>' +
+          '<div class="trophy-title">Pick Both Sides</div>' +
+          '<p class="trophy-sub">Advance winners from Left &amp; Right into the center Championship.</p>';
       }
 
-      updateMeters();
+      centerCol.appendChild(trophy);
+      updateStats();
+      requestAnimationFrame(drawConnectors);
     }
 
-    // Lightweight Canvas Confetti Celebration
     function launchConfetti() {
       const canvas = document.getElementById("confettiCanvas");
       const ctx = canvas.getContext("2d");
@@ -947,13 +1069,13 @@
       canvas.height = window.innerHeight;
 
       const colors = ["#002E5D", "#0047BA", "#60a5fa", "#ffffff", "#facc15"];
-      const pieces = Array.from({ length: 120 }, () => ({
+      const pieces = Array.from({ length: 130 }, () => ({
         x: Math.random() * canvas.width,
-        y: Math.random() * -canvas.height * 0.6,
+        y: Math.random() * -canvas.height * 0.5,
         w: 6 + Math.random() * 6,
-        h: 8 + Math.random() * 8,
+        h: 8 + Math.random() * 7,
         vx: (Math.random() - 0.5) * 4,
-        vy: 3 + Math.random() * 4,
+        vy: 3 + Math.random() * 4.5,
         rot: Math.random() * Math.PI,
         vrot: (Math.random() - 0.5) * 0.2,
         color: colors[Math.floor(Math.random() * colors.length)]
@@ -983,6 +1105,7 @@
       step();
     }
 
+    window.addEventListener("resize", drawConnectors);
     renderBracket();
   </script>
 
