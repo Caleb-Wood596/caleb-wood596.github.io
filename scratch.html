@@ -14,7 +14,7 @@
     <div class="nav-links">
       <a href="index.html">Professional Résumé</a>
       <a href="#prediction">My Prediction</a>
-      <a href="#tableau-section">Live Stats</a>
+      <a href="#tableau-section">Fan Map</a>
       <a class="nav-cta" href="app.html">Play CFP Bracket App</a>
     </div>
   </div>
@@ -135,20 +135,21 @@
     </div>
 
     <!-- Section 5: Live Interactive Tableau Embed -->
-    <div class="content-box" id="tableau-section">
-      <h2>BYU Football in the Pros (Interactive Tableau)</h2>
+    <div class="content-box tableau-card" id="tableau-section">
+      <h2>America's College Football Fan Map (Interactive Tableau)</h2>
       <p>
-        Explore BYU's football legacy on the biggest stage. Hover over points and use the controls below to interact with the live Tableau dashboard.
+        Hover or click any county on the map (including Utah County) to see the top 5 college football fanbases in that area.
       </p>
       <div class="tableau-wrapper">
         <script type="module" src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"></script>
         <tableau-viz
           id="tableauViz"
-          src="https://public.tableau.com/views/BYUAlumniintheSuperBowl_16437567503580/Timeline"
+          src="https://public.tableau.com/views/CollegeFootballFollowerMap/CollegeFootballMap"
+          device="desktop"
           toolbar="bottom"
           hide-tabs
           width="100%"
-          height="680px">
+          height="560px">
         </tableau-viz>
       </div>
     </div>
